@@ -1,6 +1,9 @@
 # Rust build output
 /target/
 
+# Finished programs copied out by build-linux/build.sh and build-windows/build.bat
+/dist/
+
 # Python caches and virtual environments
 __pycache__/
 *.py[cod]

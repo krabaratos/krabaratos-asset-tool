@@ -8,6 +8,7 @@ eframe = "0.29"
 rfd = "0.15"
 fastnbt = "2"
 flate2 = "1"
+png = "0.18"
 
 [profile.release]
 lto = true

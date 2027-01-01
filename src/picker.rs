@@ -4,6 +4,7 @@
 //! underneath on up to two wrapped lines, and the whole card is clickable.
 
 use crate::engine;
+use crate::icons::{self, Icon};
 use crate::textures::Textures;
 use eframe::egui::{self, vec2, Align, Color32, FontId, Galley, Pos2, Rect, Sense, Stroke, TextStyle};
 use std::sync::Arc;
@@ -298,7 +299,7 @@ pub fn wood_picker(
             ui.horizontal(|ui| {
                 ui.label("Search:");
                 ui.add(egui::TextEdit::singleline(&mut state.query).hint_text("Search woods...").desired_width(150.0));
-                if ui.button("Close").clicked() {
+                if icons::button(ui, Icon::Cross, "Close").clicked() {
                     close = true;
                 }
                 // The section switch sits in the corner, so only one grid takes up room.
@@ -380,7 +381,7 @@ pub fn block_picker(
             ui.horizontal(|ui| {
                 ui.label("Search:");
                 ui.add(egui::TextEdit::singleline(&mut state.query).hint_text("Search blocks...").desired_width(180.0));
-                if ui.button("Close").clicked() {
+                if icons::button(ui, Icon::Cross, "Close").clicked() {
                     close = true;
                 }
                 // The filter chips sit in the corner, so the grid gets the room.

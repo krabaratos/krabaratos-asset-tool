@@ -1,6 +1,7 @@
 //! Small isometric preview of a blueprint or schematic, drawn with egui.
 
 use crate::engine;
+use crate::icons::{self, Icon};
 use crate::textures::Textures;
 use eframe::egui::{self, Color32, Pos2, Sense, Stroke};
 use std::collections::{HashMap, HashSet};
@@ -44,16 +45,16 @@ impl Viewer {
 
     pub fn draw(&mut self, ui: &mut egui::Ui, textures: &Textures) {
         ui.horizontal(|ui| {
-            if ui.button("Rotate left").clicked() {
+            if icons::button(ui, Icon::Undo, "Rotate left").clicked() {
                 self.turn = (self.turn + 3) % 4;
             }
-            if ui.button("Rotate right").clicked() {
+            if icons::button(ui, Icon::Redo, "Rotate right").clicked() {
                 self.turn = (self.turn + 1) % 4;
             }
-            if ui.button("Zoom +").clicked() {
+            if icons::button(ui, Icon::ZoomIn, "Zoom +").clicked() {
                 self.zoom = (self.zoom * 1.25).min(64.0);
             }
-            if ui.button("Zoom -").clicked() {
+            if icons::button(ui, Icon::ZoomOut, "Zoom -").clicked() {
                 self.zoom = (self.zoom * 0.8).max(2.0);
             }
             let top = self.size.get(1).copied().unwrap_or(1).max(1);

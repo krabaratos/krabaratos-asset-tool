@@ -1,11 +1,13 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod engine;
+mod icons;
 mod picker;
 mod textures;
 mod theme;
 mod viewer;
 
 use eframe::egui;
+use icons::Icon;
 use picker::{block_grid, block_picker, pretty, wood_picker, PickState};
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
@@ -36,6 +38,19 @@ const SUBTITLES: [&str; 10] = [
     "Save your blueprints as Sponge .schem files.",
     "Look at your blueprints and schematics in 3D.",
     "Turn Sponge .schem files back into Axiom .bp blueprints.",
+];
+/// One picture per page, in the same order as PAGES.
+const PAGE_ICONS: [Icon; 10] = [
+    Icon::Copies,
+    Icon::Log,
+    Icon::Palette,
+    Icon::Shapes,
+    Icon::Swap,
+    Icon::Eraser,
+    Icon::Bricks,
+    Icon::Export,
+    Icon::Cube,
+    Icon::Import,
 ];
 const SHAPES: [&str; 8] = ["_log", "_planks", "_stairs", "_slab", "_fence", "_fence_gate", "_door", "_trapdoor"];
 const FOLIAGE: [&str; 2] = ["_leaves", "_sapling"];
@@ -265,7 +280,7 @@ struct App {
 fn folder_row(ui: &mut egui::Ui, label: &str, path: &mut PathBuf) {
     ui.horizontal(|ui| {
         ui.label(label);
-        if ui.button("Browse...").clicked() {
+        if icons::button(ui, Icon::Folder, "Browse...").clicked() {
             if let Some(picked) = rfd::FileDialog::new().pick_folder() {
                 *path = picked;
             }
@@ -442,7 +457,7 @@ impl eframe::App for App {
                 if ui.add(egui::Slider::new(&mut self.scale, 0.75..=2.0).step_by(0.05)).changed() {
                     self.look_changed = true;
                 }
-                if ui.button("Reset look").clicked() {
+                if icons::button(ui, Icon::Undo, "Reset look").clicked() {
                     self.theme = theme::DEFAULT_THEME.to_string();
                     self.font_size = theme::DEFAULT_FONT_SIZE;
                     self.scale = theme::DEFAULT_SCALE;
@@ -453,8 +468,9 @@ impl eframe::App for App {
 
         egui::SidePanel::left("side").show(ctx, |ui| {
             ui.heading("Krabaratos");
+            let width = icons::menu_width(ui, &PAGES);
             for (i, name) in PAGES.iter().enumerate() {
-                if ui.selectable_value(&mut self.job.page, i, *name).clicked() {
+                if icons::menu_row(ui, PAGE_ICONS[i], name, self.job.page == i, width).clicked() {
                     self.picks.open = None;
                     if i == 1 {
                         self.job.leaves = MATCH.to_string();
@@ -482,7 +498,7 @@ impl eframe::App for App {
             folder_row(ui, output_label, &mut self.job.output);
             ui.horizontal(|ui| {
                 ui.label("Block previews:");
-                if ui.button("Open a pack or client jar...").clicked() {
+                if icons::button(ui, Icon::Picture, "Open a pack or client jar...").clicked() {
                     let filter = rfd::FileDialog::new().add_filter("Resource pack or client jar", &["zip", "jar"]);
                     if let Some(picked) = filter.pick_file() {
                         self.load_pack(&picked);
@@ -531,7 +547,7 @@ impl eframe::App for App {
                 }
                 3 => {
                     ui.horizontal(|ui| {
-                        if ui.button("Find wood in my blueprints").clicked() {
+                        if icons::button(ui, Icon::Search, "Find wood in my blueprints").clicked() {
                             self.scan_shapes();
                         }
                         ui.label(format!("{} shapes found", self.shapes.len()));
@@ -575,7 +591,7 @@ impl eframe::App for App {
                         block_picker(ui, "Replace With", "replace with", &mut to, &self.blocks, &mut self.picks, &mut self.textures, ctx);
                         ui.vertical(|ui| {
                             ui.add_space(24.0);
-                            add = ui.add_enabled(ready, egui::Button::new("Add rule")).clicked();
+                            add = ui.add_enabled_ui(ready, |ui| icons::button(ui, Icon::Plus, "Add rule")).inner.clicked();
                         });
                     });
                     self.picks.from = from.clone();
@@ -592,13 +608,13 @@ impl eframe::App for App {
                     ui.label("One swap per line, for example: stone -> tuff");
                     ui.add(egui::TextEdit::multiline(&mut self.job.rules).desired_rows(5));
                     ui.horizontal(|ui| {
-                        if ui.button("Load rules").clicked() {
+                        if icons::button(ui, Icon::Load, "Load rules").clicked() {
                             self.load_rules();
                         }
-                        if ui.button("Save rules").clicked() {
+                        if icons::button(ui, Icon::Save, "Save rules").clicked() {
                             self.save_rules();
                         }
-                        if ui.button("Clear").clicked() {
+                        if icons::button(ui, Icon::Cross, "Clear").clicked() {
                             self.job.rules.clear();
                         }
                     });
@@ -650,7 +666,7 @@ impl eframe::App for App {
             }
             if page != 8 {
                 let ready = self.busy.is_none() && self.job.input.is_dir() && !self.job.output.as_os_str().is_empty();
-                if ui.add_enabled(ready, egui::Button::new("Start")).clicked() {
+                if ui.add_enabled_ui(ready, |ui| icons::button(ui, Icon::Play, "Start")).inner.clicked() {
                     let (tx, rx) = channel();
                     let job = self.job.clone();
                     self.log.clear();
@@ -677,10 +693,10 @@ fn stone_page(ui: &mut egui::Ui, job: &mut Job, state: &mut PickState, textures:
     block_picker(ui, "New material", "stone material", &mut job.material, &families, state, textures, ctx);
     ui.add_space(4.0);
     ui.horizontal(|ui| {
-        if ui.button("Select all").clicked() {
+        if icons::button(ui, Icon::Check, "Select all").clicked() {
             job.stone = stones.clone();
         }
-        if ui.button("Clear").clicked() {
+        if icons::button(ui, Icon::Cross, "Clear").clicked() {
             job.stone.clear();
         }
         ui.label(format!("{} block(s) chosen - click a card to add or remove it", job.stone.len()));
@@ -696,7 +712,7 @@ fn stone_page(ui: &mut egui::Ui, job: &mut Job, state: &mut PickState, textures:
 
 fn viewer_page(ui: &mut egui::Ui, app: &mut App) {
     ui.horizontal(|ui| {
-        if ui.button("Refresh list").clicked() {
+        if icons::button(ui, Icon::Redo, "Refresh list").clicked() {
             app.scan_assets();
         }
         ui.label(format!("{} file(s)", app.viewer.files.len()));

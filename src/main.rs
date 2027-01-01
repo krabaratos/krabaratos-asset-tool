@@ -471,6 +471,7 @@ impl eframe::App for App {
             let width = icons::menu_width(ui, &PAGES);
             for (i, name) in PAGES.iter().enumerate() {
                 if icons::menu_row(ui, PAGE_ICONS[i], name, self.job.page == i, width).clicked() {
+                    self.job.page = i;
                     self.picks.open = None;
                     if i == 1 {
                         self.job.leaves = MATCH.to_string();

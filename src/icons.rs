@@ -389,6 +389,42 @@ mod tests {
         assert!(wide > narrow, "a longer name makes a wider row: {wide} vs {narrow}");
     }
 
+    fn press(at: Pos2, down: bool) -> egui::Event {
+        egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: down, modifiers: egui::Modifiers::default() }
+    }
+
+    /// Runs one frame with a menu row and a button, and says which of them was clicked.
+    fn pass(ctx: &egui::Context, events: Vec<egui::Event>, found: &mut (Rect, Rect)) -> (bool, bool) {
+        let mut clicked = (false, false);
+        let _ = ctx.run(egui::RawInput { events, ..Default::default() }, |ctx| {
+            egui::CentralPanel::default().show(ctx, |ui| {
+                let row = menu_row(ui, Icon::Log, "Wood Unifier", false, 200.0);
+                found.0 = row.rect;
+                clicked.0 |= row.clicked();
+                let start = button(ui, Icon::Play, "Start");
+                found.1 = start.rect;
+                clicked.1 |= start.clicked();
+            });
+        });
+        clicked
+    }
+
+    #[test]
+    fn a_menu_row_and_a_button_report_a_click() {
+        let ctx = egui::Context::default();
+        let mut found = (Rect::NOTHING, Rect::NOTHING);
+        let _ = pass(&ctx, Vec::new(), &mut found);
+        for slot in 0..2 {
+            let at = if slot == 0 { found.0.center() } else { found.1.center() };
+            let _ = pass(&ctx, vec![egui::Event::PointerMoved(at), press(at, true)], &mut found);
+            let clicked = pass(&ctx, vec![press(at, false)], &mut found);
+            let mine = if slot == 0 { clicked.0 } else { clicked.1 };
+            let other = if slot == 0 { clicked.1 } else { clicked.0 };
+            assert!(mine, "the widget under the pointer should report a click");
+            assert!(!other, "the widget the pointer is not on should stay quiet");
+        }
+    }
+
     #[test]
     fn menu_rows_and_buttons_draw() {
         let ctx = egui::Context::default();

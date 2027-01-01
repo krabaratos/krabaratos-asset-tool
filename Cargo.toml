@@ -1,0 +1,14 @@
+[package]
+name = "krabaratos"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+eframe = "0.29"
+rfd = "0.15"
+fastnbt = "2"
+flate2 = "1"
+
+[profile.release]
+lto = true
+strip = true
